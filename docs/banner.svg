@@ -1,0 +1,149 @@
+<svg width="1400" height="520" viewBox="0 0 1400 520" xmlns="http://www.w3.org/2000/svg" role="img">
+<title>Face access control</title>
+<desc>Wireframe face with a biometric scan mesh on the left, a technical readout panel with the real pipeline specs on the right.</desc>
+<defs>
+  <radialGradient id="bgGlow" cx="35%" cy="45%" r="70%">
+    <stop offset="0%" stop-color="#0e2a3f"/>
+    <stop offset="55%" stop-color="#081a28"/>
+    <stop offset="100%" stop-color="#04090f"/>
+  </radialGradient>
+  <linearGradient id="scanBeam" x1="0" y1="0" x2="1" y2="0">
+    <stop offset="0%" stop-color="#3fd0d0" stop-opacity="0"/>
+    <stop offset="50%" stop-color="#8fe8f5" stop-opacity="0.9"/>
+    <stop offset="100%" stop-color="#3fd0d0" stop-opacity="0"/>
+  </linearGradient>
+</defs>
+
+<rect x="0" y="0" width="1400" height="520" fill="url(#bgGlow)"/>
+
+<g stroke="#3fd0d0" stroke-width="2" fill="none" opacity="0.5">
+  <path d="M40 40 L40 86 M40 40 L86 40"/>
+  <path d="M1360 40 L1360 86 M1360 40 L1314 40"/>
+  <path d="M40 480 L40 434 M40 480 L86 480"/>
+  <path d="M1360 480 L1360 434 M1360 480 L1314 480"/>
+</g>
+
+<line x1="40" y1="260" x2="660" y2="260" stroke="url(#scanBeam)" stroke-width="1.5" opacity="0.35"/>
+
+<!-- ================= left: wireframe face + mesh ================= -->
+<g id="face" transform="translate(350,266)">
+  <ellipse cx="0" cy="0" rx="172" ry="212" fill="none" stroke="#4ab8e8" stroke-width="1" opacity="0.4"/>
+
+  <g stroke="#4ab8e8" stroke-width="0.5" opacity="0.38" fill="none">
+    <path d="M-148,-58 L-84,-134 L0,-180 L92,-142 L152,-52"/>
+    <path d="M-153,-8 L-82,-26 L0,-36 L88,-28 L153,-6"/>
+    <path d="M-138,58 L-74,42 L0,50 L78,44 L138,60"/>
+    <path d="M-100,132 L-36,156 L18,158 L82,140"/>
+    <path d="M-172,0 L-153,-52 L-153,-6 L-138,58 L-110,112"/>
+    <path d="M172,0 L152,-52 L153,-6 L138,60 L110,110"/>
+    <path d="M-84,-134 L-82,-26 L-74,42 L-36,156"/>
+    <path d="M92,-142 L88,-28 L78,44 L82,140"/>
+    <path d="M0,-180 L0,-36 L0,50 L18,158"/>
+  </g>
+
+  <g stroke="#7fd8e8" stroke-width="0.7" opacity="0.55" fill="none">
+    <path d="M-38,-84 L18,-88 L54,-56 L28,-18 L-28,-14 L-46,-52 Z"/>
+    <path d="M-28,-14 L0,8 L-8,50 L-32,55"/>
+  </g>
+
+  <g fill="#8fe8f5">
+    <circle cx="-84" cy="-134" r="2.3"/>
+    <circle cx="0" cy="-180" r="2.3"/>
+    <circle cx="92" cy="-142" r="2.3"/>
+    <circle cx="-153" cy="-52" r="2"/>
+    <circle cx="152" cy="-52" r="2"/>
+    <circle cx="-82" cy="-26" r="2.1"/>
+    <circle cx="88" cy="-28" r="2.1"/>
+    <circle cx="0" cy="-36" r="2"/>
+    <circle cx="0" cy="8" r="2.1"/>
+    <circle cx="-8" cy="50" r="2.1"/>
+    <circle cx="-32" cy="55" r="2"/>
+    <circle cx="-74" cy="42" r="2"/>
+    <circle cx="78" cy="44" r="2"/>
+    <circle cx="0" cy="50" r="2"/>
+    <circle cx="-36" cy="156" r="2.1"/>
+    <circle cx="18" cy="158" r="2.1"/>
+    <circle cx="82" cy="140" r="2"/>
+    <circle cx="-100" cy="132" r="2"/>
+    <circle cx="-138" cy="58" r="1.8"/>
+    <circle cx="138" cy="60" r="1.8"/>
+  </g>
+
+  <g fill="#e8fbff">
+    <circle cx="-38" cy="-84" r="3"/>
+    <circle cx="18" cy="-88" r="3"/>
+    <circle cx="54" cy="-56" r="2.6"/>
+    <circle cx="28" cy="-18" r="2.6"/>
+    <circle cx="-28" cy="-14" r="2.6"/>
+    <circle cx="-46" cy="-52" r="2.4"/>
+  </g>
+</g>
+
+<g font-family="'SF Mono', Consolas, monospace" font-size="12" fill="#6fc5d9" opacity="0.65" letter-spacing="3">
+  <text x="40" y="100">VERIFYING IDENTITY</text>
+</g>
+
+<!-- divider -->
+<line x1="700" y1="60" x2="700" y2="460" stroke="#2a5570" stroke-width="1" opacity="0.5"/>
+
+<!-- ================= right: data readout panel ================= -->
+<g transform="translate(740,60)" font-family="'SF Mono', Consolas, monospace">
+  <!-- ruler / tick bar -->
+  <line x1="0" y1="6" x2="620" y2="6" stroke="#4ab8e8" stroke-width="1" opacity="0.6"/>
+  <g stroke="#4ab8e8" stroke-width="1" opacity="0.6">
+    <line x1="0" y1="0" x2="0" y2="12"/>
+    <line x1="62" y1="2" x2="62" y2="10"/>
+    <line x1="124" y1="0" x2="124" y2="12"/>
+    <line x1="186" y1="2" x2="186" y2="10"/>
+    <line x1="248" y1="0" x2="248" y2="12"/>
+    <line x1="310" y1="2" x2="310" y2="10"/>
+    <line x1="372" y1="0" x2="372" y2="12"/>
+    <line x1="434" y1="2" x2="434" y2="10"/>
+    <line x1="496" y1="0" x2="496" y2="12"/>
+    <line x1="558" y1="2" x2="558" y2="10"/>
+    <line x1="620" y1="0" x2="620" y2="12"/>
+  </g>
+  <path d="M 296 18 L 306 10 L 316 18" fill="none" stroke="#8fe8f5" stroke-width="1.4"/>
+
+  <!-- DATA label + heartbeat -->
+  <g transform="translate(0,46)">
+    <rect x="0" y="-13" width="52" height="20" fill="none" stroke="#8fe8f5" stroke-width="1"/>
+    <text x="8" y="1" font-size="11" fill="#8fe8f5" letter-spacing="1">DATA</text>
+    <line x1="52" y1="-3" x2="90" y2="-3" stroke="#8fe8f5" stroke-width="1"/>
+    <circle cx="98" cy="-3" r="7" fill="none" stroke="#8fe8f5" stroke-width="1"/>
+    <path d="M180,-3 L200,-3 L206,-16 L212,10 L218,-3 L224,-3 L230,-9 L236,-3 L280,-3"
+          fill="none" stroke="#8fe8f5" stroke-width="1.3" opacity="0.85"/>
+  </g>
+
+  <!-- radar/scan icon -->
+  <g transform="translate(560,42)">
+    <circle cx="0" cy="0" r="26" fill="none" stroke="#4ab8e8" stroke-width="1" opacity="0.7"/>
+    <circle cx="0" cy="0" r="17" fill="none" stroke="#4ab8e8" stroke-width="1" opacity="0.5" stroke-dasharray="2 4"/>
+    <circle cx="0" cy="0" r="3" fill="#8fe8f5"/>
+    <path d="M0,-26 A26,26 0 0 1 22,-14" fill="none" stroke="#8fe8f5" stroke-width="1.6"/>
+  </g>
+
+  <!-- decorative binary/hex texture (purely decorative, no factual claim) -->
+  <g font-size="10" fill="#2f6f86" opacity="0.55" letter-spacing="1">
+    <text x="0" y="92">01001100 01001001 01010110 01000101</text>
+    <text x="0" y="106">01000110 01000001 01001001 01010011 01010011</text>
+  </g>
+
+  <!-- real field readout -->
+  <g font-size="15" fill="#d8f4fb">
+    <text x="0" y="150" fill="#6fc5d9" letter-spacing="2" font-size="12">PIPELINE</text>
+    <text x="0" y="172">DETECT &#8594; LIVENESS &#8594; ALIGN &#8594; EMBED &#8594; MATCH</text>
+
+    <text x="0" y="206">DETECTOR:&#160;&#160;&#160;RETINAFACE (5-PT LANDMARKS)</text>
+    <text x="0" y="234">EMBEDDING:&#160;&#160;ARCFACE, 512-D VECTOR</text>
+    <text x="0" y="262">LIVENESS:&#160;&#160;&#160;&#160;MINIFASNET (ANTI-SPOOF)</text>
+    <text x="0" y="290">MATCHING:&#160;&#160;&#160;FAISS, COSINE SIMILARITY</text>
+    <text x="0" y="318">THRESHOLD:&#160;&#160;0.3362 (ZERO-FAR OPERATING POINT)</text>
+    <text x="0" y="346">LATENCY:&#160;&#160;&#160;&#160;&#160;~44 MS / FACE (M5, CPU/CoreML)</text>
+  </g>
+
+  <line x1="0" y1="374" x2="620" y2="374" stroke="#2a5570" stroke-width="1" opacity="0.6"/>
+  <text x="0" y="398" font-size="12" fill="#6fc5d9" letter-spacing="2" opacity="0.8">STATUS</text>
+  <text x="0" y="420" font-size="15" fill="#7ee89a">LIVE &#183; CI PASSING &#183; 75 TESTS</text>
+</g>
+</svg>

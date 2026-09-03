@@ -1,0 +1,25 @@
+[project]
+name = "face-access-control"
+version = "0.1.0"
+requires-python = ">=3.10"
+
+[tool.ruff]
+line-length = 110
+target-version = "py310"
+extend-exclude = ["app/liveness/_vendor", "migrations/versions"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B"]
+
+[tool.mypy]
+python_version = "3.10"
+ignore_missing_imports = true
+disallow_untyped_defs = true
+warn_unused_ignores = true
+
+[[tool.mypy.overrides]]
+module = "app.liveness._vendor.*"
+ignore_errors = true
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

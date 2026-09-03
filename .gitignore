@@ -1,0 +1,22 @@
+.venv/
+__pycache__/
+.DS_Store
+*.pyc
+.mypy_cache/
+.ruff_cache/
+.pytest_cache/
+.env
+models/
+*.onnx
+*.pt
+mlruns/
+mlflow.db
+artifacts/
+
+# real photos of real people -- never commit these
+sample_images/
+
+live_loop.log
+live_loop.err.log
+unlock_documents.log
+lock_documents.log
