@@ -49,7 +49,9 @@ class Settings(BaseSettings):
     # Real, but still not the spec's target (a 50-500 person population
     # enrolled and imaged on THIS camera, not curated photos + a public
     # dataset) -- re-run once that exists and replace this again.
-    match_threshold: float = Field(default=0.3362)
+    # Bounded because a cosine score is never below -1: a negative threshold
+    # would grant access to any live, unmasked face.
+    match_threshold: float = Field(default=0.3362, gt=0.0, le=1.0)
 
     # MLflow tracking
     mlflow_tracking_uri: str = Field(default="http://localhost:5000")
@@ -93,7 +95,7 @@ class Settings(BaseSettings):
     # still clears the unenrolled person's score with room to spare. Revisit
     # alongside
     # match_threshold once a real threshold sweep exists.
-    sensitive_action_threshold: float = Field(default=0.4)
+    sensitive_action_threshold: float = Field(default=0.4, gt=0.0, le=1.0)
 
     # Only this identity's recognition triggers the welcome
     # display/speech/folder-open in live_loop.py -- an explicit allowlist of

@@ -13,6 +13,7 @@ from insightface.app import FaceAnalysis
 from numpy.typing import NDArray
 
 from app.detection.base import FaceDetection
+from app.onnx_providers import available_providers
 
 
 class RetinaFaceDetector:
@@ -22,7 +23,7 @@ class RetinaFaceDetector:
         self._app = FaceAnalysis(
             name="buffalo_l",
             allowed_modules=["detection"],
-            providers=["CoreMLExecutionProvider", "CPUExecutionProvider"],
+            providers=available_providers(),
         )
         self._app.prepare(ctx_id=0, det_size=det_size)
 

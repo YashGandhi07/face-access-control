@@ -13,6 +13,7 @@ from pathlib import Path
 
 import cv2
 import numpy as np
+import pytest
 from numpy.typing import NDArray
 
 from app.detection.retinaface_detector import RetinaFaceDetector
@@ -65,3 +66,10 @@ def test_minifasnet_correctly_classifies_official_spoof_sample() -> None:
     result = liveness.check(img, detections[0].bbox)
 
     assert result.is_live is False
+
+
+def test_minifasnet_refuses_weights_that_do_not_match_the_pinned_hash(tmp_path: Path) -> None:
+    (tmp_path / "2.7_80x80_MiniFASNetV2.pth").write_bytes(b"not the published checkpoint")
+
+    with pytest.raises(RuntimeError, match="pinned SHA-256"):
+        MiniFASNetLivenessDetector(tmp_path)

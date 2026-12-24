@@ -7,8 +7,7 @@
 
 A face-recognition access control system implementing the full pipeline
 end to end — **detect → liveness → align → embed → match → decision** —
-built and validated against a real camera, not a synthetic benchmark. Full
-specification: `~/Documents/FACE_DETECTION.md`.
+built and validated against a real camera, not a synthetic benchmark.
 
 All 8 build-order steps are complete: detection, alignment, embedding,
 matching, database models, an enroll/verify API, liveness (anti-spoofing),

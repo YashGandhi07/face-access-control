@@ -2,21 +2,49 @@ name: CI
 
 on:
   push:
+    branches: [main]
   pull_request:
+  schedule:
+    # Weekly: requirements.txt sets minimum versions only. insightface 2.x and
+    # a newer PyTorch each broke model loading here without a commit.
+    - cron: "41 10 * * 2"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.event_name }}-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
   test:
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
         with:
           python-version: "3.11"
+          cache: pip
+      - name: Cache model weights
+        uses: actions/cache@v6
+        with:
+          path: |
+            ~/.insightface
+            models
+          key: weights-${{ hashFiles('app/liveness/minifasnet_detector.py', 'app/mask/onnx_mask_detector.py') }}
       - name: Install dependencies
         run: pip install -r requirements.txt
       - name: Lint (ruff)
         run: ruff check .
       - name: Type check (mypy)
         run: mypy app
-      - name: Unit tests
-        run: pytest tests/unit -v
+      # Tests that need private enrollment photos skip themselves.
+      - name: Tests
+        run: pytest tests -v
+      # CVE-2026-137940 (Pillow) has no fixed release yet; drop the exception
+      # once one exists.
+      - name: Known vulnerabilities in the versions just installed
+        if: github.event_name != 'pull_request'
+        run: pipx run pip-audit==2.10.1 --ignore-vuln CVE-2026-137940 --path "$(python -c 'import site; print(site.getsitepackages()[0])')"

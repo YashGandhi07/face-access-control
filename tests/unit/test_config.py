@@ -1,3 +1,5 @@
+from pathlib import Path
+
 import pytest
 from pydantic import ValidationError
 
@@ -43,3 +45,26 @@ def test_settings_requires_enroll_api_key(monkeypatch: pytest.MonkeyPatch) -> No
 
     with pytest.raises(ValidationError):
         Settings(_env_file=None, secret_key=TEST_SECRET_KEY)  # type: ignore[call-arg]
+
+
+@pytest.mark.parametrize("field", ["match_threshold", "sensitive_action_threshold"])
+@pytest.mark.parametrize("value", [-2.0, 0.0, 1.5])
+def test_settings_rejects_thresholds_that_cannot_discriminate(field: str, value: float) -> None:
+    with pytest.raises(ValidationError):
+        Settings(  # type: ignore[call-arg]
+            _env_file=None,
+            secret_key=TEST_SECRET_KEY,
+            enroll_api_key=TEST_ENROLL_API_KEY,
+            **{field: value},
+        )
+
+
+def test_env_example_keeps_the_measured_match_threshold(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.delenv("MATCH_THRESHOLD", raising=False)
+    env_example = Path(__file__).resolve().parents[2] / ".env.example"
+
+    settings = Settings(  # type: ignore[call-arg]
+        _env_file=env_example, secret_key=TEST_SECRET_KEY, enroll_api_key=TEST_ENROLL_API_KEY
+    )
+
+    assert settings.match_threshold == Settings.model_fields["match_threshold"].default
