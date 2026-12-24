@@ -45,6 +45,9 @@ jobs:
         run: pytest tests -v
       # CVE-2026-137940 (Pillow) has no fixed release yet; drop the exception
       # once one exists.
+      # setuptools comes with the runner's Python, not from requirements.txt.
       - name: Known vulnerabilities in the versions just installed
-        if: github.event_name != 'pull_request'
-        run: pipx run pip-audit==2.10.1 --ignore-vuln CVE-2026-137940 --path "$(python -c 'import site; print(site.getsitepackages()[0])')"
+        run: |
+          pip install --upgrade setuptools
+          pipx run pip-audit==2.10.1 --ignore-vuln CVE-2026-137940 \
+            --path "$(python -c 'import site; print(site.getsitepackages()[0])')"
