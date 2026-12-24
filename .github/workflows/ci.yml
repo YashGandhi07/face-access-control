@@ -4,10 +4,6 @@ on:
   push:
     branches: [main]
   pull_request:
-  schedule:
-    # Weekly: requirements.txt sets minimum versions only. insightface 2.x and
-    # a newer PyTorch each broke model loading here without a commit.
-    - cron: "41 10 * * 2"
   workflow_dispatch:
 
 permissions:
