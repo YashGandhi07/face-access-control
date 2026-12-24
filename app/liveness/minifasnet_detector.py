@@ -13,6 +13,7 @@ Do not treat `LivenessResult.is_live` as trustworthy until that
 measurement exists.
 """
 
+import hashlib
 from collections.abc import Callable
 from pathlib import Path
 from urllib.request import urlopen
@@ -35,6 +36,10 @@ _MODEL_SPECS: list[tuple[str, float, Callable[..., torch.nn.Module]]] = [
     ("2.7_80x80_MiniFASNetV2.pth", 2.7, MiniFASNetV2),
     ("4_0_0_80x80_MiniFASNetV1SE.pth", 4.0, MiniFASNetV1SE),
 ]
+_WEIGHTS_SHA256 = {
+    "2.7_80x80_MiniFASNetV2.pth": "a5eb02e1843f19b5386b953cc4c9f011c3f985d0ee2bb9819eea9a142099bec0",
+    "4_0_0_80x80_MiniFASNetV1SE.pth": "84ee1d37d96894d5e82de5a57df044ef80a58be2b218b5ed7cdfd875ec2f5990",
+}
 _INPUT_SIZE = 80
 _CONV6_KERNEL = ((_INPUT_SIZE + 15) // 16, (_INPUT_SIZE + 15) // 16)
 
@@ -44,13 +49,23 @@ def _ensure_weights(model_dir: Path) -> None:
     for filename, _, _ in _MODEL_SPECS:
         path = model_dir / filename
         if path.exists():
+            _verify_weights(filename, path.read_bytes())
             continue
         with urlopen(f"{_WEIGHTS_BASE_URL}/{filename}") as response:
-            path.write_bytes(response.read())
+            weights = response.read()
+        _verify_weights(filename, weights)
+        path.write_bytes(weights)
+
+
+def _verify_weights(filename: str, weights: bytes) -> None:
+    if hashlib.sha256(weights).hexdigest() != _WEIGHTS_SHA256[filename]:
+        raise RuntimeError(f"{filename} does not match its pinned SHA-256; refusing to load it")
 
 
 def _load_state_dict(model: torch.nn.Module, path: Path) -> None:
-    state_dict = torch.load(path, map_location="cpu")
+    # These checkpoints predate PyTorch's zip format, which weights_only=True
+    # rejects. Unpickling can run code, so only hash-verified files get here.
+    state_dict = torch.load(path, map_location="cpu", weights_only=False)
     first_key = next(iter(state_dict))
     if first_key.startswith("module."):
         state_dict = {k[len("module.") :]: v for k, v in state_dict.items()}
