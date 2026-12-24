@@ -17,6 +17,7 @@ from insightface.app import FaceAnalysis
 from numpy.typing import NDArray
 
 from app.alignment.align import align_face
+from app.onnx_providers import available_providers
 
 EMBEDDING_DIM = 512  # buffalo_l's w600k_r50 recognition output size
 
@@ -32,7 +33,7 @@ class ArcFaceEmbedder:
         self._app = FaceAnalysis(
             name="buffalo_l",
             allowed_modules=["detection", "recognition"],
-            providers=["CoreMLExecutionProvider", "CPUExecutionProvider"],
+            providers=available_providers(),
         )
         self._app.prepare(ctx_id=0, det_size=(640, 640))
 
