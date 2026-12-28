@@ -91,7 +91,10 @@ def run_welcome_check() -> bool:
                 continue
             frame = cast(NDArray[np.uint8], raw_frame)
 
-            result = pipeline.process_frame(frame)
+            try:
+                result = pipeline.process_frame(frame)
+            except ValueError:  # landmarks too distorted to align; the next frame is usually fine
+                continue
             draw_overlay(frame, result.faces, time.monotonic(), settings)
 
             if result.faces:

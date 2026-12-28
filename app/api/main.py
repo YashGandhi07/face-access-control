@@ -33,7 +33,7 @@ from typing import Annotated, cast
 import cv2
 import numpy as np
 import structlog
-from fastapi import Depends, FastAPI, HTTPException, Request, UploadFile
+from fastapi import Depends, FastAPI, HTTPException, Query, Request, UploadFile
 from numpy.typing import NDArray
 from slowapi import Limiter, _rate_limit_exceeded_handler
 from slowapi.errors import RateLimitExceeded
@@ -103,7 +103,7 @@ app.add_exception_handler(RateLimitExceeded, _rate_limit_exceeded_handler)  # ty
 
 def _decode_image(raw: bytes) -> NDArray[np.uint8]:
     arr = np.frombuffer(raw, dtype=np.uint8)
-    img = cv2.imdecode(arr, cv2.IMREAD_COLOR)
+    img = cv2.imdecode(arr, cv2.IMREAD_COLOR) if raw else None  # OpenCV raises on an empty buffer
     if img is None:
         raise HTTPException(status_code=400, detail="could not decode image")
     return cast(NDArray[np.uint8], img)
@@ -156,12 +156,15 @@ async def enroll(
     for f in files:
         img = _decode_image(await f.read())
         detections = detector.detect(img)
-        if not detections:
+        if len(detections) != 1:
+            continue  # with several faces in view there is no telling whose name this is
+        try:
+            embeddings.append(embedder.embed(img, detections[0].landmarks))
+        except ValueError:  # landmarks too distorted to align
             continue
-        embeddings.append(embedder.embed(img, detections[0].landmarks))
 
     if not embeddings:
-        raise HTTPException(status_code=400, detail="no usable face found in any provided image")
+        raise HTTPException(status_code=400, detail="no provided image shows exactly one usable face")
 
     enrolled_vector = enroll_multi_shot(embeddings)
 
@@ -203,7 +206,7 @@ def _mark_attendance(db: Session, identity: Identity, seen_at: datetime) -> None
     check-then-insert isn't atomic); acceptable here since this is a single
     local API, not a multi-instance deployment.
     """
-    today = seen_at.date().isoformat()
+    today = seen_at.astimezone().date().isoformat()  # the day where the door is, not the UTC day
     already_marked = (
         db.query(AttendanceLog).filter_by(identity_id=identity.id, date=today).first() is not None
     )
@@ -239,7 +242,10 @@ async def verify(
     liveness_result = liveness.check(img, detections[0].bbox)
     mask_result = mask_detector.check(img, detections[0].bbox)
 
-    embedding = embedder.embed(img, detections[0].landmarks)
+    try:
+        embedding = embedder.embed(img, detections[0].landmarks)
+    except ValueError as e:  # landmarks too distorted to align: a bad frame, like no face at all
+        raise HTTPException(status_code=400, detail="face not clear enough to compare") from e
     matches = index.search(embedding, k=1)
 
     matched_name = matches[0][0] if matches else None
@@ -336,7 +342,9 @@ def list_identities(db: Annotated[Session, Depends(get_db)]) -> list[dict[str, o
 
 
 @app.get("/logs")
-def list_logs(db: Annotated[Session, Depends(get_db)], limit: int = 50) -> list[dict[str, object]]:
+def list_logs(
+    db: Annotated[Session, Depends(get_db)], limit: Annotated[int, Query(ge=1, le=500)] = 50
+) -> list[dict[str, object]]:
     logs = db.query(AccessLog).order_by(AccessLog.id.desc()).limit(limit).all()
     return [
         {
@@ -355,7 +363,9 @@ def list_logs(db: Annotated[Session, Depends(get_db)], limit: int = 50) -> list[
 
 
 @app.get("/eval")
-def list_eval_runs(db: Annotated[Session, Depends(get_db)], limit: int = 20) -> list[dict[str, object]]:
+def list_eval_runs(
+    db: Annotated[Session, Depends(get_db)], limit: Annotated[int, Query(ge=1, le=500)] = 20
+) -> list[dict[str, object]]:
     runs = db.query(EvalRun).order_by(EvalRun.id.desc()).limit(limit).all()
     return [
         {
@@ -373,7 +383,7 @@ def list_eval_runs(db: Annotated[Session, Depends(get_db)], limit: int = 20) -> 
 
 @app.get("/attendance")
 def attendance(db: Annotated[Session, Depends(get_db)], date: str | None = None) -> dict[str, object]:
-    target_date = date or datetime.now(timezone.utc).date().isoformat()
+    target_date = date or datetime.now().astimezone().date().isoformat()
     present = (
         db.query(AttendanceLog)
         .filter_by(date=target_date)
