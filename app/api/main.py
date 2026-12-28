@@ -4,6 +4,8 @@
 /enroll requires an `X-API-Key` header matching Settings.enroll_api_key --
 without it, anyone with network access to this API could register
 themselves as a trusted identity (see app.api.deps.require_enroll_api_key).
+/identities, /logs and /attendance need the same key: they list names and
+access history.
 
 /eval is read-only here -- it returns past runs of `python -m
 app.eval.run_eval` (see that module), not a trigger to run a new one
@@ -333,7 +335,7 @@ async def verify(
     }
 
 
-@app.get("/identities")
+@app.get("/identities", dependencies=[Depends(require_enroll_api_key)])
 def list_identities(db: Annotated[Session, Depends(get_db)]) -> list[dict[str, object]]:
     return [
         {"name": identity.name, "created_at": _isoformat(identity.created_at)}
@@ -341,7 +343,7 @@ def list_identities(db: Annotated[Session, Depends(get_db)]) -> list[dict[str, o
     ]
 
 
-@app.get("/logs")
+@app.get("/logs", dependencies=[Depends(require_enroll_api_key)])
 def list_logs(
     db: Annotated[Session, Depends(get_db)], limit: Annotated[int, Query(ge=1, le=500)] = 50
 ) -> list[dict[str, object]]:
@@ -381,7 +383,7 @@ def list_eval_runs(
     ]
 
 
-@app.get("/attendance")
+@app.get("/attendance", dependencies=[Depends(require_enroll_api_key)])
 def attendance(db: Annotated[Session, Depends(get_db)], date: str | None = None) -> dict[str, object]:
     target_date = date or datetime.now().astimezone().date().isoformat()
     present = (
