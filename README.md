@@ -478,6 +478,9 @@ launchctl unload ~/Library/LaunchAgents/com.yash.face-access-control.plist  # st
   "zero measured false accepts" is only as strong as what was measured
   against: one real comparison plus 40 LFW faces, not a representative
   population.
+- `/identities`, `/logs` and `/attendance` have no authentication: anyone who
+  can reach the API can read names and access history. Keep it on the
+  loopback address, its default, or put an authenticating proxy in front.
 - The scope of exactly 2 enrolled identities is intentional, not an
   incomplete implementation — this is a personal-scale project, not an
   attempt at the specification's 50–500 person target.
@@ -522,7 +525,7 @@ pipeline.
 
 ### Implemented
 
-- **Attendance tracking**: one row per identity per calendar day
+- **Attendance tracking**: one row per identity per local calendar day
   (`AttendanceLog`, unique-constrained), recorded automatically on a
   granted `/verify`. `GET /attendance?date=` returns present identities
   (with first-seen time) and absent identities. Requires no additional
