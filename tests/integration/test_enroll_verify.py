@@ -73,7 +73,7 @@ def test_enroll_then_verify_known_and_unknown_faces() -> None:
         assert update_resp.json()["identity"] == known_dir.name
         assert update_resp.json()["updated"] is True
 
-        identities_resp = client.get("/identities")
+        identities_resp = client.get("/identities", headers=ENROLL_HEADERS)
         assert identities_resp.status_code == 200
         assert any(i["name"] == known_dir.name for i in identities_resp.json())
 
@@ -97,13 +97,13 @@ def test_enroll_then_verify_known_and_unknown_faces() -> None:
         assert verify_other.status_code == 200
         assert verify_other.json()["score"] < verify_known.json()["score"]
 
-        logs_resp = client.get("/logs")
+        logs_resp = client.get("/logs", headers=ENROLL_HEADERS)
         assert logs_resp.status_code == 200
         assert len(logs_resp.json()) >= 2
 
         # the genuine verify above was granted (placeholder threshold accepts
         # it), so it should have marked today's attendance for known_dir.name
-        attendance_resp = client.get("/attendance")
+        attendance_resp = client.get("/attendance", headers=ENROLL_HEADERS)
         assert attendance_resp.status_code == 200
         present_names = {row["name"] for row in attendance_resp.json()["present"]}
         assert known_dir.name in present_names

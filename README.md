@@ -172,7 +172,8 @@ A FastAPI service exposing `/enroll`, `/verify`, `/identities`, `/logs`,
 `/health` (`app/api/`, `app/db/`). `/enroll` requires an `X-API-Key` header
 matching `Settings.enroll_api_key` (no default, fails startup if unset) --
 otherwise anyone with network access to the API could register themselves
-as a trusted identity. Embeddings are encrypted at rest
+as a trusted identity. `/identities`, `/logs` and `/attendance` need the same
+key, because they list names and access history. Embeddings are encrypted at rest
 (Fernet, `app/db/crypto.py`; the key is read from `Settings.secret_key`
 with no default, so a missing key fails startup rather than running
 unencrypted). `/verify` is rate-limited (10/min by default) and logs
@@ -442,7 +443,8 @@ python -m app.security.adversarial_attack
 docker-compose up postgres
 alembic upgrade head
 uvicorn app.api.main:app --port 8000
-# then: http://localhost:8000/eval, http://localhost:8000/logs
+# then: http://localhost:8000/eval, or with the key from .env:
+curl -H "X-API-Key: $ENROLL_API_KEY" http://localhost:8000/logs
 
 # after changing app/db/models.py: generate + review + apply a migration
 alembic revision --autogenerate -m "describe the change"
@@ -478,9 +480,10 @@ launchctl unload ~/Library/LaunchAgents/com.yash.face-access-control.plist  # st
   "zero measured false accepts" is only as strong as what was measured
   against: one real comparison plus 40 LFW faces, not a representative
   population.
-- `/identities`, `/logs` and `/attendance` have no authentication: anyone who
-  can reach the API can read names and access history. Keep it on the
-  loopback address, its default, or put an authenticating proxy in front.
+- One shared key protects enrolment, names and access history, and `/verify`
+  has none. There are no user accounts or roles, and traffic isn't encrypted.
+  Keep the API on the loopback address, its default, or put a proxy with TLS
+  and authentication in front.
 - The scope of exactly 2 enrolled identities is intentional, not an
   incomplete implementation — this is a personal-scale project, not an
   attempt at the specification's 50–500 person target.

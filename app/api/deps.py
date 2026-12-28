@@ -75,8 +75,9 @@ def get_db() -> Iterator[Session]:
 
 
 def require_enroll_api_key(x_api_key: str | None = Header(default=None)) -> None:
-    """Gate for /enroll -- without this, anyone with network access to the
-    API could register themselves as a trusted identity. Compared with
+    """Gate for /enroll, /identities, /logs and /attendance -- without this,
+    anyone with network access to the API could register themselves as a
+    trusted identity, or read names and access history. Compared with
     hmac.compare_digest to avoid a timing side-channel on the key.
     """
     expected = get_settings().enroll_api_key

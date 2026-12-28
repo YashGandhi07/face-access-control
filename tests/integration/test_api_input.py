@@ -83,14 +83,22 @@ def test_a_photo_with_two_people_enrolls_nobody(models: _Models) -> None:
     models.faces = 2
     with TestClient(app) as client:
         assert _enroll(client, "ambiguous") == 400
-        assert "ambiguous" not in {row["name"] for row in client.get("/identities").json()}
+        assert "ambiguous" not in {row["name"] for row in client.get("/identities", headers=KEY).json()}
 
 
 @pytest.mark.parametrize("limit", [-1, 0, 501])
 def test_list_limits_are_bounded(limit: int) -> None:
     with TestClient(app) as client:
-        assert client.get("/logs", params={"limit": limit}).status_code == 422
+        assert client.get("/logs", params={"limit": limit}, headers=KEY).status_code == 422
         assert client.get("/eval", params={"limit": limit}).status_code == 422
+
+
+@pytest.mark.parametrize("path", ["/identities", "/logs", "/attendance"])
+def test_names_and_access_history_need_the_key(path: str) -> None:
+    with TestClient(app) as client:
+        assert client.get(path).status_code == 401
+        assert client.get(path, headers={"X-API-Key": "wrong"}).status_code == 401
+        assert client.get(path, headers=KEY).status_code == 200
 
 
 def test_an_evening_visit_counts_for_that_day(monkeypatch: pytest.MonkeyPatch) -> None:
